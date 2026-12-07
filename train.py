@@ -6,15 +6,15 @@ from sklearn.model_selection import GroupShuffleSplit
 from sklearn.metrics import mean_absolute_error, mean_poisson_deviance
 from features import TARGET_COLUMNS, engineer_features
 
-TRAINING_CSV = "last.csv"
+TRAINING_CSV = "dataset2.csv"
 MODEL_ARTIFACT_PATH = "Model/vuln_count_models.joblib"
 
 
 
-def build_model(base_score: float) -> xgb.XGBRegressor:
+def build_model(base_score: float, n_estimators: int = 1000, early_stop: bool = False) -> xgb.XGBRegressor:
     return xgb.XGBRegressor(
         objective="count:poisson",
-        n_estimators=1000,
+        n_estimators=n_estimators,
         max_depth=3,
         learning_rate=0.03,
         subsample=0.8,
@@ -23,7 +23,8 @@ def build_model(base_score: float) -> xgb.XGBRegressor:
         reg_lambda=2.0,
         base_score=base_score,
         random_state=42,
-        eval_metric="mae",
+        eval_metric="poisson-nloglik",
+        early_stopping_rounds=50 if early_stop else None,
     )
 
 
